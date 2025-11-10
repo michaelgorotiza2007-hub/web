@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>¡Feliz Cumpleaños! 🎂</title>
+    <link rel="stylesheet" href="estilos.css">
+</head>
+<body>
+
+    <div class="confetti-container"></div>
+    
+    <div class="balloon-container">
+        <div class="balloon b1"></div>
+        <div class="balloon b2"></div>
+        <div class="balloon b3"></div>
+        <div class="balloon b4"></div>
+        <div class="balloon b5"></div>
+        <div class="balloon b6"></div>
+        <div class="balloon b7"></div>
+        <div class="balloon b8"></div>
+        <div class="balloon b9"></div>
+        <div class="balloon b10"></div>
+        <div class="balloon b11"></div>
+        <div class="balloon b12"></div>
+    </div>
+    <header class="cumple-header">
+        <h1>¡Feliz Cumpleaños! 🎉 Un Álbum de Recuerdos</h1>
+    </header>
+
+    <audio id="musicaFondo" src="MOJABI GHOST.mp3" autoplay loop></audio>
+
+    <div class="galeria">
+        <div class="foto-contenedor" onclick="startQuiz(1)">
+            <img src="Recursos/1.jpeg" alt="Recuerdo de cumpleaños 1" class="foto animacion-giro">
+        </div>
+        <div class="foto-contenedor" onclick="startQuiz(2)">
+            <img src="Recursos/2.jpeg" alt="Recuerdo de cumpleaños 2" class="foto animacion-zoom">
+        </div>
+        <div class="foto-contenedor" onclick="startQuiz(3)">
+            <img src="Recursos/3.jpeg" alt="Recuerdo de cumpleaños 3" class="foto animacion-deslizar">
+        </div>
+        <div class="foto-contenedor" onclick="startQuiz(4)">
+            <img src="Recursos/4.jpeg" alt="Recuerdo de cumpleaños 4" class="foto animacion-giro">
+        </div>
+        <div class="foto-contenedor" onclick="startQuiz(5)">
+            <img src="Recursos/5.jpeg" alt="Recuerdo de cumpleaños 5" class="foto animacion-zoom">
+        </div>
+        <div class="foto-contenedor" onclick="startQuiz(6)">
+            <img src="Recursos/6.jpeg" alt="Recuerdo de cumpleaños 6" class="foto animacion-deslizar">
+        </div>
+        <div class="foto-contenedor" onclick="startQuiz(7)">
+            <img src="Recursos/7.jpeg" alt="Recuerdo de cumpleaños 7" class="foto animacion-giro">
+        </div>
+        <div class="foto-contenedor" onclick="startQuiz(8)">
+            <img src="Recursos/8.jpeg" alt="Recuerdo de cumpleaños 8" class="foto animacion-zoom">
+        </div>
+        <div class="foto-contenedor" onclick="startQuiz(9)">
+            <img src="Recursos/9.jpeg" alt="Recuerdo de cumpleaños 9" class="foto animacion-deslizar">
+        </div>
+    </div>
+
+    <footer>
+        <p>Att tu amiwuito Pablito🫡 Te quiero mucho bb. ❤️</p>
+    </footer>
+
+    <div id="overlay" onclick="iniciarAudio()">
+        <p>Pulsa AQUÍ para ver los recuerdos y escuchar la música.</p>
+        <button>Comenzar la Celebración</button>
+    </div>
+
+    <div id="quizModal" class="modal">
+        <div class="modal-content">
+            <span class="close-button" onclick="closeQuiz()">&times;</span>
+            <h2>¡Responde la Pregunta de Hello Kitty para Desbloquear tu Mensaje! 🎁</h2>
+            <p id="quizQuestion">¿Pregunta?</p>
+            <div class="quiz-options">
+                <button class="option-button" onclick="submitAnswer(this)">Opción A</button>
+                <button class="option-button" onclick="submitAnswer(this)">Opción B</button>
+                <button class="option-button" onclick="submitAnswer(this)">Opción C</button>
+            </div>
+            <p id="quizFeedback" class="feedback"></p>
+            <input type="hidden" id="correctAnswerIndex" value="">
+            <input type="hidden" id="currentPhotoId" value="">
+        </div>
+    </div>
+
+    <div id="messageModal" class="modal">
+        <div class="modal-content message-content">
+            <span class="close-button" onclick="closeMessage()">&times;</span>
+            <h2>¡Mensaje Desbloqueado! 🥳</h2>
+            <p id="modalText">Aquí va el mensaje personalizado.</p>
+            <p class="signature">Con todo mi cariño.</p>
+        </div>
+    </div>
+
+    <script>
+
+        const MESSAGES = [
+            null, 
+            "Recuerdo el día que llegaste a mi vida, y la verdad, ¡todo se sintió más genial! Eres una de las personas más importantes y te aprecio muchísimo. ¡Feliz cumple!",
+            "Saber que cuento con tu amistad incondicional me hace sentir muy seguro. Eres mi refugio de confianza. Por un año más de risas y apoyo mutuo, ¡te quiero un montón!",
+            "Tu risa es contagiosa y me ilumina el día. Me haces sentir súper bien con solo estar cerca. ¡Gracias por ser una amiga tan increíble, feliz día!",
+            "Cada recuerdo que creamos es un gran tesoro para mí. ¡Me encanta tenerte cerca! Que sigamos coleccionando momentos épicos por mucho tiempo.",
+            "Admiro mucho tu bondad y la persona brillante que eres. Honestamente, *si no fueras mi amiga, de seguro me enamoraría de ti*. ¡Que tengas un cumpleaños tan radiante como tú!",
+            "Gracias por ser esa amiga que siempre está ahí para las aventuras y para escuchar. Eres mi cómplice de locuras favorita. ¡Celebremos tu vida por todo lo alto! (Mensaje 6)",
+            "Gracias por ser esa amiga que siempre está ahí para las aventuras y para escuchar. Eres mi cómplice de locuras favorita. ¡Celebremos tu vida por todo lo alto! (Mensaje 7)",
+            "Mi mayor deseo es que hoy seas la persona más feliz del planeta. Tu energía y tu corazón son únicos. ¡Que se te devuelva todo lo bueno que das!",
+            "¡Por mil años más de amistad! Eres una constante maravillosa en mi vida y valoro muchísimo ser tu amigo. ¡Te quiero un montón, feliz cumpleaños!"
+        ];
+        const QUIZ_QUESTIONS = [
+            null, 
+            { question: "¿Cuál es el nombre completo de Hello Kitty?", options: ["Kitty White", "Kitty Sanrio", "Kitty Chan"], correctIndex: 0 },
+            { question: "¿Qué objeto suele llevar Hello Kitty en su oreja izquierda?", options: ["Una corona", "Un lazo (o moño)", "Una flor"], correctIndex: 1 },
+            { question: "¿Cuál es la comida favorita de Hello Kitty?", options: ["Manzanas", "Galletas", "Pastel de fresa"], correctIndex: 0 },
+            { question: "¿Quién es la hermana gemela de Hello Kitty?", options: ["Choco Cat", "My Melody", "Mimmy"], correctIndex: 2 },
+            { question: "¿En qué país nació Hello Kitty?", options: ["Japón", "Reino Unido", "Estados Unidos"], correctIndex: 1 },
+            { question: "¿De qué color es la nariz de Hello Kitty?", options: ["Amarilla", "Rosa", "Negra"], correctIndex: 0 },
+            { question: "¿Cuál es la altura de Hello Kitty?", options: ["Cinco manzanas", "El doble de su peso", "Como un oso de peluche"], correctIndex: 0 },
+            { question: "¿Cómo se llama el hámster de Hello Kitty?", options: ["Sugar", "Charmmy", "Jodie"], correctIndex: 0 },
+            { question: "¿Qué mes es el cumpleaños de Hello Kitty?", options: ["Octubre", "Noviembre", "Diciembre"], correctIndex: 1 }
+        ];
+
+        function iniciarAudio() {
+            var audio = document.getElementById('musicaFondo');
+            var overlay = document.getElementById('overlay');
+            var body = document.body;
+
+            audio.play().then(() => {
+                overlay.style.display = 'none';
+                body.classList.add('celebrating'); 
+                triggerAnimations();
+            }).catch(error => {
+                console.log("El audio no pudo iniciar automáticamente.");
+                overlay.style.display = 'none'; 
+                body.classList.add('celebrating');
+                triggerAnimations();
+            });
+        }
+
+        function triggerAnimations() {
+            const fotos = document.querySelectorAll('.galeria .foto-contenedor');
+            
+            fotos.forEach((foto, index) => {
+                setTimeout(() => {
+                    foto.classList.add('visible'); 
+                }, index * 150); 
+            });
+        }
+
+        function startQuiz(photoId) {
+            const quizModal = document.getElementById('quizModal');
+            const questionData = QUIZ_QUESTIONS[photoId];
+
+            if (!questionData) {
+                showMessage(photoId);
+                return;
+            }
+
+            document.getElementById('quizFeedback').textContent = '';
+            const optionButtons = quizModal.querySelectorAll('.option-button');
+            optionButtons.forEach(btn => {
+                btn.classList.remove('correct', 'incorrect');
+                btn.disabled = false;
+            });
+
+            document.getElementById('quizQuestion').textContent = questionData.question;
+            optionButtons[0].textContent = questionData.options[0];
+            optionButtons[1].textContent = questionData.options[1];
+            optionButtons[2].textContent = questionData.options[2];
+
+            document.getElementById('correctAnswerIndex').value = questionData.correctIndex;
+            document.getElementById('currentPhotoId').value = photoId;
+
+            quizModal.style.display = 'flex';
+        }
+
+        function submitAnswer(selectedButton) {
+            const quizModal = document.getElementById('quizModal');
+            const feedback = document.getElementById('quizFeedback');
+            const correctIndex = parseInt(document.getElementById('correctAnswerIndex').value);
+            const currentPhotoId = parseInt(document.getElementById('currentPhotoId').value);
+            const optionButtons = quizModal.querySelectorAll('.option-button');
+
+            const selectedIndex = Array.from(optionButtons).indexOf(selectedButton);
+
+            optionButtons.forEach(btn => btn.disabled = true);
+
+            if (selectedIndex === correctIndex) {
+                selectedButton.classList.add('correct');
+                feedback.textContent = "¡Respuesta Correcta! Desbloqueando tu mensaje...";
+                
+                setTimeout(() => {
+                    closeQuiz();
+                    showMessage(currentPhotoId);
+                }, 1500);
+
+            } else {
+                selectedButton.classList.add('incorrect');
+                optionButtons[correctIndex].classList.add('correct'); 
+                feedback.textContent = "¡Incorrecto! Inténtalo de nuevo.";
+                
+                setTimeout(() => {
+                    optionButtons.forEach(btn => {
+                        btn.classList.remove('correct', 'incorrect');
+                        btn.disabled = false;
+                    });
+                    feedback.textContent = '';
+                }, 2000); 
+            }
+        }
+
+        function closeQuiz() {
+            document.getElementById('quizModal').style.display = 'none';
+        }
+
+        function showMessage(photoId) {
+            const messageModal = document.getElementById('messageModal');
+            const modalText = document.getElementById('modalText');
+            
+            const message = MESSAGES[photoId] || "¡Feliz Cumpleaños! Un gran recuerdo.";
+            modalText.textContent = message;
+
+            messageModal.style.display = 'flex';
+        }
+
+        function closeMessage() {
+            document.getElementById('messageModal').style.display = 'none';
+        }
+    </script>
+</body>
+</html>
